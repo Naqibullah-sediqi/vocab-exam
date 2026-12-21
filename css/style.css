@@ -36,4 +36,6 @@ input[type=text],select{font:inherit;font-size:16px;min-height:44px;padding:8px 
 .rev.ok .mark{color:#2a9d8f}.rev.bad .mark{color:#e63946}
 .spk{background:#4cc9a4;box-shadow:0 3px 0 #2a9d8f;padding:4px 12px;font-size:1rem;margin-left:8px}
 .small{font-size:.85rem;color:#556}
-@media print{header,.noprint{display:none}body{background:#fff}.card{box-shadow:none}}
+table{width:100%;border-collapse:collapse;margin-bottom:12px}th,td{border:1px solid #bfe0f5;padding:6px 8px;text-align:left;font-size:.95rem}th{background:#e8f6ff}tr.ph td{background:#fffbe9}h3{margin:14px 0 6px}
+@page{size:A4;margin:14mm}
+@media print{header,.noprint{display:none!important}h3{break-after:avoid}table{break-inside:auto}tr{break-inside:avoid}body{font-size:12pt}body{background:#fff}.card{box-shadow:none}}

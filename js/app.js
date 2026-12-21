@@ -65,7 +65,7 @@ function setup(){
   '<p>Questions 题目数量: <select id="cnt">'+[['u5','5 per unit 每单元5题'],['u10','10 per unit 每单元10题'],['u15','15 per unit 每单元15题'],['uall','All words in each unit 每单元全部'],['t10','Fixed total: 10'],['t20','Fixed total: 20'],['t30','Fixed total: 30'],['t50','Fixed total: 50']].map(function(v){return '<option value="'+v[0]+'"'+(cfg.count===v[0]?' selected':'')+'>'+v[1]+'</option>'}).join('')+'</select></p>'+
   '<p>Question type 题型: <select id="mode"><option value="mixed">Mixed 混合</option><option value="zh2en">中文 → English</option><option value="en2zh">English → 中文</option></select></p>'+
   '<label class="opt"><input type="checkbox" id="ph"'+(cfg.phrases?' checked':'')+'> Include key phrases 包含常用句子</label>'+
-  '<div id="info" class="small"></div><p><button class="go" id="start">Start! 开始 ▶</button></p></div>';
+  '<div id="info" class="small"></div><p><button class="go" id="start">Start! 开始 ▶</button><button class="sec" id="sheetU">📄 Answer sheet 答案表</button></p></div>';
   app.innerHTML=h;
   document.getElementById('mode').value=cfg.mode;
   function info(){
@@ -86,6 +86,7 @@ function setup(){
   document.getElementById('ph').onchange=function(e){cfg.phrases=e.target.checked;info()};
   document.getElementById('nm').oninput=function(e){cfg.name=e.target.value};
   document.getElementById('start').onclick=function(){build();quiz()};
+  document.getElementById('sheetU').onclick=function(){sheetUnits(setup)};
   info();
 }
 
@@ -138,12 +139,39 @@ function result(){
     (good?'':'<div>Correct answer 正确答案: <b>'+esc(q.answer)+'</b></div>')+
     '<div class="small">'+esc(q.it.en)+' = '+esc(q.it.zh)+'</div></div>';
   });
-  h+='</div><div class="noprint"><button id="again">Try again, new questions 再来一次</button><button class="sec" id="menu">Choose units 选择单元</button><button class="sec" id="print">Print 打印</button></div>';
+  h+='</div><div class="noprint"><button id="again">Try again, new questions 再来一次</button><button class="sec" id="menu">Choose units 选择单元</button><button class="sec" id="print">Print 打印</button><button class="sec" id="sheetE">📄 Answer sheet 答案表</button></div>';
   app.innerHTML=h;window.scrollTo(0,0);
   [].forEach.call(document.querySelectorAll('.tabs button'),function(el){el.onclick=function(){tab=el.dataset.t;result()}});
   document.getElementById('again').onclick=function(){build();quiz()};
   document.getElementById('menu').onclick=setup;
   document.getElementById('print').onclick=function(){window.print()};
+  document.getElementById('sheetE').onclick=function(){sheetExam()};
+}
+function sheetHead(title,back){
+  return '<div class="noprint"><button class="sec" id="back">◀ Back 返回</button><button id="pr">🖨 Print 打印</button></div>'+
+  '<div class="card sheet"><h2>William\'s Academy · '+title+'</h2><div class="small">Oxford Discover 2 · '+new Date().toLocaleDateString()+'</div>';
+}
+function sheetEnd(back){
+  app.innerHTML=app.innerHTML;
+}
+function sheetUnits(back){
+  var us=UNITS.filter(function(u){return sel[u.n]});if(!us.length)us=UNITS;
+  var h=sheetHead('Answer Sheet 答案表');
+  us.forEach(function(u){
+    h+='<h3>Unit '+u.n+' · '+esc(u.t)+'</h3><table><tr><th>English</th><th>中文</th></tr>';
+    u.w.forEach(function(x){h+='<tr><td>'+esc(x[0])+'</td><td>'+esc(x[1])+'</td></tr>'});
+    u.p.forEach(function(x){h+='<tr class="ph"><td>'+esc(x[0])+'</td><td>'+esc(x[1])+'</td></tr>'});
+    h+='</table>';
+  });
+  app.innerHTML=h+'</div>';window.scrollTo(0,0);
+  document.getElementById('back').onclick=back;document.getElementById('pr').onclick=function(){window.print()};
+}
+function sheetExam(){
+  var h=sheetHead('Exam Answer Sheet 试卷答案')+'<table><tr><th>#</th><th>Unit</th><th>Question 题目</th><th>Correct answer 正确答案</th></tr>';
+  Q.forEach(function(q,i){
+    h+='<tr><td>'+(i+1)+'</td><td>'+q.it.u+'</td><td>'+esc(q.dir==='zh2en'?q.it.zh:q.it.en)+'</td><td><b>'+esc(q.answer)+'</b></td></tr>'});
+  app.innerHTML=h+'</table></div>';window.scrollTo(0,0);
+  document.getElementById('back').onclick=result;document.getElementById('pr').onclick=function(){window.print()};
 }
 window.__t={get Q(){return Q},sel:sel,cfg:cfg,ALL:ALL};
 setup();
